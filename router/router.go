@@ -51,11 +51,14 @@ func SetupRouter() *gin.Engine {
 		authGroup.POST("/file/alipay/upload/zip", controller.UploadAlipayZIPHandler)
 		authGroup.POST("/file/wechat/upload/xlsx", controller.UploadWeChatXLSXHandler)
 		authGroup.POST("/file/wechat/upload/zip", controller.UploadWeChatZIPHandler)
+		authGroup.POST("/file/custom/upload/csv", controller.UploadCustomCSVHandler)
 
 		authGroup.POST("/file/alipay/overview", middleware.DecryptMiddleware[controller.GetAlipayCSVOverviewRequest](), controller.GetAlipayCSVOverviewHandler)
 		authGroup.POST("/file/wechat/overview", middleware.DecryptMiddleware[controller.GetWeChatXLSXOverviewRequest](), controller.GetWeChatXLSXOverviewHandler)
+		authGroup.POST("/file/custom/overview", middleware.DecryptMiddleware[controller.GetCustomCSVOverviewRequest](), controller.GetCustomCSVOverviewHandler)
 		authGroup.POST("/file/alipay/store", middleware.DecryptMiddleware[controller.StoreAlipayCSVInfoRequest](), controller.StoreAlipayCSVInfoHandler)
 		authGroup.POST("/file/wechat/store", middleware.DecryptMiddleware[controller.StoreWechatXLSXInfoRequest](), controller.StoreWechatXLSXInfoHandler)
+		authGroup.POST("/file/custom/store", middleware.DecryptMiddleware[controller.StoreCustomCSVInfoRequest](), controller.StoreCustomCSVInfoHandler)
 
 		authGroup.POST("/file/alipay/email", middleware.DecryptMiddleware[controller.GetAlipayBillMailRequest](), controller.GetAlipayBillMailHandler)
 

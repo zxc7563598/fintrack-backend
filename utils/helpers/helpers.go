@@ -227,6 +227,101 @@ func ParseAlipayCSV(records [][]string) (*ExportInfo, error) {
 	return info, nil
 }
 
+// 自定义CSV基本信息结构体
+type CustomExportInfo struct {
+	StartTime     string
+	EndTime       string
+	TotalCount    int
+	IncomeCount   int
+	IncomeAmount  float64
+	ExpenseCount  int
+	ExpenseAmount float64
+	NoneCount     int
+	NoneAmount    float64
+}
+
+// 解析自定义CSV基本信息
+func ParseCustomCSV(records [][]string) (*CustomExportInfo, error) {
+	if len(records) < 2 {
+		return nil, fmt.Errorf("CSV 数据不足，至少需要表头和一行数据")
+	}
+	info := &CustomExportInfo{}
+	var (
+		firstTime time.Time
+		lastTime  time.Time
+	)
+	layouts := []string{
+		"2006/1/2 15:04",
+		"2006/1/2 15:04:05",
+		"2006/01/02 15:04",
+		"2006/01/02 15:04:05",
+	}
+	for i, row := range records {
+		if i == 0 {
+			continue
+		}
+		platform := strings.TrimSpace(strings.TrimPrefix(row[0], "\uFEFF"))
+		typ := strings.TrimSpace(strings.TrimPrefix(row[1], "\uFEFF"))
+		amountStr := strings.TrimSpace(row[6])
+		timeStr := strings.TrimSpace(row[7])
+		validPlatforms := map[string]bool{
+			"微信": true, "支付宝": true, "银行卡": true, "其他": true,
+		}
+		validTypes := map[string]bool{
+			"收入": true, "支出": true, "不计收支": true, "未知": true,
+		}
+		amount, _ := strconv.ParseFloat(strings.ReplaceAll(amountStr, ",", ""), 64)
+		timeValid := false
+		for _, layout := range layouts {
+			if _, err := time.Parse(layout, timeStr); err == nil {
+				timeValid = true
+				break
+			}
+		}
+		if !validPlatforms[platform] || !validTypes[typ] || amount <= 0 || !timeValid {
+			continue
+		}
+		var t time.Time
+		for _, layout := range layouts {
+			if tt, err := time.Parse(layout, timeStr); err == nil {
+				t = tt
+				break
+			}
+		}
+		if !t.IsZero() {
+			if firstTime.IsZero() || t.Before(firstTime) {
+				firstTime = t
+			}
+			if lastTime.IsZero() || t.After(lastTime) {
+				lastTime = t
+			}
+		}
+		// 统计
+		info.TotalCount++
+		switch typ {
+		case "收入":
+			info.IncomeCount++
+			info.IncomeAmount += amount
+		case "支出":
+			info.ExpenseCount++
+			info.ExpenseAmount += amount
+		case "不计收支", "未知":
+			info.NoneCount++
+			info.NoneAmount += amount
+		default:
+			info.NoneCount++
+			info.NoneAmount += amount
+		}
+	}
+	if !firstTime.IsZero() {
+		info.StartTime = firstTime.Format("2006-01-02 15:04:05")
+	}
+	if !lastTime.IsZero() {
+		info.EndTime = lastTime.Format("2006-01-02 15:04:05")
+	}
+	return info, nil
+}
+
 // 压缩包爆破
 func CrackZipPassword(filePath string) (string, error) {
 	start, end := 0, 999999

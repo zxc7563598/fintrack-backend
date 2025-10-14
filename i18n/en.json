@@ -100,6 +100,14 @@
     "translation": "No data available. Please perform analysis after querying the data"
   },
   {
+    "id": "100025",
+    "translation": "No valid Wechat bill recognized"
+  },
+  {
+    "id": "100026",
+    "translation": "No valid Custom bill recognized"
+  },
+  {
     "id": "200002",
     "translation": "Failed to generate login credential"
   },
