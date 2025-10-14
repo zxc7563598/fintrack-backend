@@ -212,7 +212,7 @@ func UploadWeChatXLSXHandler(c *gin.Context) {
 		xlsx.ExportType == "" ||
 		xlsx.ExportTime == "" ||
 		xlsx.TotalRecords == 0 {
-		response.Fail(c, 100010)
+		response.Fail(c, 100025)
 		return
 	}
 	// 返回成功
@@ -279,6 +279,52 @@ func UploadWeChatZIPHandler(c *gin.Context) {
 	// 返回成功
 	response.Ok(c, gin.H{
 		"path": path,
+	})
+}
+
+// 自定义CSV文件上传接口
+func UploadCustomCSVHandler(c *gin.Context) {
+	// 获取上传的文件
+	file, err := c.FormFile("file")
+	if err != nil {
+		response.Fail(c, 100008)
+		return
+	}
+	// 打开上传的文件
+	f, err := file.Open()
+	if err != nil {
+		response.Fail(c, 100007)
+		return
+	}
+	defer f.Close()
+	// 确保保存目录存在
+	saveDir := helpers.GetDataPath("data", "uploads")
+	if err := os.MkdirAll(saveDir, os.ModePerm); err != nil {
+		response.Fail(c, 100009)
+		return
+	}
+	// 生成随机文件名
+	ext := filepath.Ext(file.Filename)
+	if ext == "" {
+		ext = ".csv"
+	}
+	newFileName := fmt.Sprintf("%s_%d%s", uuid.New().String(), time.Now().Unix(), ext)
+	dst := filepath.Join(saveDir, newFileName)
+	// 创建目标文件
+	outFile, err := os.Create(dst)
+	if err != nil {
+		response.Fail(c, 100007)
+		return
+	}
+	defer outFile.Close()
+	// 复制文件内容到目标文件（已经转成 UTF-8）
+	if _, err := io.Copy(outFile, f); err != nil {
+		response.Fail(c, 100007)
+		return
+	}
+	// 返回成功
+	response.Ok(c, gin.H{
+		"path": dst,
 	})
 }
 
@@ -352,6 +398,39 @@ func GetAlipayCSVOverviewHandler(c *gin.Context) {
 		"expense_amount": csv.ExpenseAmount,
 		"none_count":     csv.NoneCount,
 		"none_amount":    csv.NoneAmount,
+	})
+}
+
+// 获取自定义CSV概览信息请求体
+type GetCustomCSVOverviewRequest struct {
+	Path string `json:"path" binding:"required"` // CSV路径
+}
+
+// 获取自定义CSV概览信息接口
+func GetCustomCSVOverviewHandler(c *gin.Context) {
+	// 获取参数
+	req := c.MustGet("payload").(GetCustomCSVOverviewRequest)
+	records, err := helpers.ReadCSV(req.Path)
+	if err != nil {
+		response.Fail(c, 100008)
+		return
+	}
+	csv, err := helpers.ParseCustomCSV(records)
+	if err != nil {
+		response.Fail(c, 100008)
+		return
+	}
+	// 返回成功
+	response.Ok(c, gin.H{
+		"start_time":     csv.StartTime,
+		"end_time":       csv.EndTime,
+		"total_count":    csv.TotalCount,
+		"income_count":   csv.IncomeCount,
+		"income_amount":  fmt.Sprintf("%.2f", csv.IncomeAmount),
+		"expense_count":  csv.ExpenseCount,
+		"expense_amount": fmt.Sprintf("%.2f", csv.ExpenseAmount),
+		"none_count":     csv.NoneCount,
+		"none_amount":    fmt.Sprintf("%.2f", csv.NoneAmount),
 	})
 }
 
@@ -480,7 +559,7 @@ func StoreWechatXLSXInfoHandler(c *gin.Context) {
 	// 获取请求参数
 	req, ok := c.MustGet("payload").(StoreWechatXLSXInfoRequest)
 	if !ok {
-		response.Fail(c, 100010)
+		response.Fail(c, 100025)
 		return
 	}
 	// 读取 CSV
@@ -490,7 +569,7 @@ func StoreWechatXLSXInfoHandler(c *gin.Context) {
 		return
 	}
 	if len(records) <= 17 {
-		response.Fail(c, 100010)
+		response.Fail(c, 100025)
 		return
 	}
 	// 开启事务
@@ -546,6 +625,124 @@ func StoreWechatXLSXInfoHandler(c *gin.Context) {
 			TradeStatus:     row[7],
 			TradeTime:       t.Unix(),
 			Remark:          row[10],
+		}
+		if err := tx.Create(&bill).Error; err != nil {
+			tx.Rollback()
+			response.Fail(c, 100006)
+			return
+		}
+	}
+	if err := tx.Commit().Error; err != nil {
+		response.Fail(c, 100007)
+		return
+	}
+	// 返回数据
+	response.Ok(c, gin.H{})
+}
+
+// 存储自定义CSV账单数据请求体
+type StoreCustomCSVInfoRequest struct {
+	Path string `json:"path" binding:"required"` // CSV路径
+}
+
+// 存储自定义CSV账单数据接口
+func StoreCustomCSVInfoHandler(c *gin.Context) {
+	layouts := []string{
+		"2006/1/2 15:04",
+		"2006/1/2 15:04:05",
+		"2006/01/02 15:04",
+		"2006/01/02 15:04:05",
+	}
+	// 获取用户ID
+	userIDAny, exists := c.Get("user_id")
+	if !exists {
+		response.Fail(c, 300001)
+		return
+	}
+	userID, ok := userIDAny.(uint)
+	if !ok {
+		response.Fail(c, 300002)
+		return
+	}
+	// 获取请求参数
+	req, ok := c.MustGet("payload").(StoreCustomCSVInfoRequest)
+	if !ok {
+		response.Fail(c, 100026)
+		return
+	}
+	// 读取 CSV
+	records, err := helpers.ReadCSV(req.Path)
+	if err != nil {
+		response.Fail(c, 100008)
+		return
+	}
+	if len(records) <= 1 {
+		response.Fail(c, 100026)
+		return
+	}
+	// 开启事务
+	tx := config.DB.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			response.Fail(c, 100011)
+		}
+	}()
+	for i := 1; i < len(records); i++ {
+		row := records[i]
+		// 去除多余的空格
+		for i := range row {
+			row[i] = strings.TrimSpace(row[i])
+		}
+		platform := row[0]
+		typ := row[1]
+		amountStr := row[6]
+		timeStr := row[7]
+		validPlatforms := map[string]bool{
+			"微信": true, "支付宝": true, "银行卡": true, "其他": true,
+		}
+		validTypes := map[string]bool{
+			"收入": true, "支出": true, "不计收支": true, "未知": true,
+		}
+		amount, _ := strconv.ParseFloat(strings.ReplaceAll(amountStr, ",", ""), 64)
+		timeValid := false
+		var t time.Time
+		for _, layout := range layouts {
+			if tt, err := time.ParseInLocation(layout, timeStr, time.Local); err == nil {
+				timeValid = true
+				t = tt
+				break
+			}
+		}
+		if !validPlatforms[platform] || !validTypes[typ] || amount <= 0 || !timeValid {
+			continue
+		}
+		// 判断是否已存在
+		if strings.TrimSpace(row[9]) != "" {
+			var exist model.BillRecord
+			if err := tx.Where("trade_no = ?", row[9]).First(&exist).Error; err == nil {
+				continue
+			}
+		} else {
+			row[9] = uuid.NewString()
+		}
+		if strings.TrimSpace(row[10]) == "" {
+			row[10] = uuid.NewString()
+		}
+		bill := model.BillRecord{
+			UserID:          userID,
+			TradeNo:         row[9],
+			MerchantOrderNo: row[10],
+			Platform:        model.PlatformFromString(row[0]),
+			IncomeType:      model.IncomeTypeFromString(row[1]),
+			TradeType:       row[2],
+			ProductName:     row[3],
+			Counterparty:    row[4],
+			PaymentMethod:   row[5],
+			Amount:          amount,
+			TradeStatus:     "交易成功",
+			TradeTime:       t.Unix(),
+			Remark:          row[8],
 		}
 		if err := tx.Create(&bill).Error; err != nil {
 			tx.Rollback()
