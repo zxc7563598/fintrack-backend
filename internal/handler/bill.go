@@ -1,4 +1,4 @@
-package controller
+package handler
 
 import (
 	"bytes"
@@ -12,12 +12,12 @@ import (
 	"github.com/cohesion-org/deepseek-go"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/dto"
-	"github.com/zxc7563598/fintrack-backend/model"
-	"github.com/zxc7563598/fintrack-backend/service"
-	"github.com/zxc7563598/fintrack-backend/service/ai"
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/internal/repository"
+	"github.com/zxc7563598/fintrack-backend/internal/service"
+	"github.com/zxc7563598/fintrack-backend/internal/service/ai"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 )
 
 // 获取交易列表请求体
@@ -56,7 +56,7 @@ func GetBillListHandler(c *gin.Context) {
 		return
 	}
 	// 获取账单数据
-	var records []dto.BillListItem
+	var records []repository.BillListItem
 	var total int64
 	db := config.DB.Model(&model.BillRecord{}).Where("user_id = ?", userID)
 	// 搜索条件
@@ -185,7 +185,7 @@ func GetBillInfoHandler(c *gin.Context) {
 		return
 	}
 	// 获取数据
-	var bill dto.BillInfoItem
+	var bill repository.BillInfoItem
 	if req.ID > 0 {
 		result := config.DB.Model(&model.BillRecord{}).Where("id = ? and user_id = ?", req.ID, userID).First(&bill)
 		if result.Error != nil {
@@ -356,10 +356,10 @@ func GetBillCalendarHandler(c *gin.Context) {
 		return
 	}
 	// 初始化结果 map[日期]DailySummary
-	resultMap := make(map[string]*dto.BillDailySummary)
+	resultMap := make(map[string]*repository.BillDailySummary)
 	for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
 		dayStr := d.Format("2006-01-02")
-		resultMap[dayStr] = &dto.BillDailySummary{
+		resultMap[dayStr] = &repository.BillDailySummary{
 			Date:    dayStr,
 			Income:  0,
 			Expense: 0,
@@ -378,7 +378,7 @@ func GetBillCalendarHandler(c *gin.Context) {
 		}
 	}
 	// 转换为数组，保持日期顺序
-	var result []dto.BillDailySummary
+	var result []repository.BillDailySummary
 	for d := start; !d.After(end); d = d.AddDate(0, 0, 1) {
 		dayStr := d.Format("2006-01-02")
 		result = append(result, *resultMap[dayStr])
@@ -420,7 +420,7 @@ func ExportBillHandler(c *gin.Context) {
 		return
 	}
 	// 获取账单数据
-	var records []dto.BillExportItem
+	var records []repository.BillExportItem
 	db := config.DB.Model(&model.BillRecord{}).Where("user_id = ?", userID)
 	// 搜索条件
 	if req.StartFormattedDate != nil && *req.StartFormattedDate != "" {
@@ -518,7 +518,7 @@ func AnalysisBillHandler(c *gin.Context) {
 		return
 	}
 	// 获取账单数据
-	var records []dto.BillExportItem
+	var records []repository.BillExportItem
 	db := config.DB.Model(&model.BillRecord{}).Where("user_id = ?", userID)
 	// 搜索条件
 	if req.StartFormattedDate != nil && *req.StartFormattedDate != "" {

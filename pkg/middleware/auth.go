@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"github.com/zxc7563598/fintrack-backend/jwt"
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/pkg/jwt"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 
 	"github.com/gin-gonic/gin"
 )

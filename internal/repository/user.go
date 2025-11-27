@@ -1,4 +1,4 @@
-package dto
+package repository
 
 type UserAccountItem struct {
 	Name  string `json:"name"`

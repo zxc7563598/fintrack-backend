@@ -1,4 +1,4 @@
-package dto
+package repository
 
 type UserMailboxListItem struct {
 	ID       uint   `json:"id"`

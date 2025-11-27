@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/zxc7563598/fintrack-backend/model"
-	"github.com/zxc7563598/fintrack-backend/utils/helpers"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/helpers"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 )

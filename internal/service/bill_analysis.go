@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	deepseek "github.com/cohesion-org/deepseek-go"
-	"github.com/zxc7563598/fintrack-backend/service/ai"
+	"github.com/zxc7563598/fintrack-backend/internal/service/ai"
 )
 
 type BillAnalysis struct {

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/model"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
 
 	"github.com/golang-jwt/jwt/v5"
 )

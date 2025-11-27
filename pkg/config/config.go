@@ -32,14 +32,14 @@ func InitConfig() {
 	var err error
 
 	// 尝试从嵌入的文件系统读取
-	if _, openErr := ConfigFS.Open("config.yaml"); openErr == nil {
-		file, err = ConfigFS.ReadFile("config.yaml")
+	if _, openErr := ConfigFS.Open("configs/config.yaml"); openErr == nil {
+		file, err = ConfigFS.ReadFile("configs/config.yaml")
 		if err != nil {
 			log.Fatalf("failed to read embedded config.yaml: %v", err)
 		}
 	} else {
 		// 回退到文件系统读取（开发环境）
-		file, err = os.ReadFile("config.yaml")
+		file, err = os.ReadFile("configs/config.yaml")
 		if err != nil {
 			log.Fatalf("failed to read config.yaml: %v", err)
 		}

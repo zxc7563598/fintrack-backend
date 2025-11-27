@@ -1,4 +1,4 @@
-package controller
+package handler
 
 import (
 	"encoding/base64"
@@ -9,14 +9,14 @@ import (
 	"time"
 
 	"github.com/cohesion-org/deepseek-go"
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/dto"
-	"github.com/zxc7563598/fintrack-backend/jwt"
-	"github.com/zxc7563598/fintrack-backend/model"
-	"github.com/zxc7563598/fintrack-backend/service"
-	"github.com/zxc7563598/fintrack-backend/service/ai"
-	"github.com/zxc7563598/fintrack-backend/utils/helpers"
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/internal/repository"
+	"github.com/zxc7563598/fintrack-backend/internal/service"
+	"github.com/zxc7563598/fintrack-backend/internal/service/ai"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/jwt"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/helpers"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 	"gorm.io/gorm"
 
 	"github.com/gin-gonic/gin"
@@ -135,7 +135,7 @@ func GetUserEmailsHandler(c *gin.Context) {
 		return
 	}
 	// 获取数据
-	var list []dto.UserMailboxListItem
+	var list []repository.UserMailboxListItem
 	db := config.DB.Model(&model.UserMailbox{}).Where("user_id = ?", userID)
 	if err := db.Find(&list).Error; err != nil {
 		response.Fail(c, 100001)
@@ -455,7 +455,7 @@ func GetUserInfoHandler(c *gin.Context) {
 		return
 	}
 	// 获取用户分类
-	var user dto.UserAccountItem
+	var user repository.UserAccountItem
 	if err := config.DB.Model(&model.User{}).Where("id = ?", userID).First(&user).Error; err != nil {
 		response.Fail(c, 100001)
 		return

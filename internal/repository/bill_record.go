@@ -1,4 +1,4 @@
-package dto
+package repository
 
 type BillListItem struct {
 	ID            uint    `json:"id"`

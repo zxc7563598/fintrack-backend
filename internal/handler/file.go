@@ -1,4 +1,4 @@
-package controller
+package handler
 
 import (
 	"fmt"
@@ -11,11 +11,11 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/dto"
-	"github.com/zxc7563598/fintrack-backend/model"
-	"github.com/zxc7563598/fintrack-backend/utils/helpers"
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/internal/repository"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/helpers"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 	"golang.org/x/text/encoding/simplifiedchinese"
 	"golang.org/x/text/transform"
 )
@@ -783,7 +783,7 @@ func GetAlipayBillMailHandler(c *gin.Context) {
 		return
 	}
 	// 获取绑定邮件
-	var userMailbox dto.UserMailboxListItem
+	var userMailbox repository.UserMailboxListItem
 	model := config.DB.Model(&model.UserMailbox{}).Where("id = ? and user_id = ?", req.ID, userID).First(&userMailbox)
 	if model.Error != nil {
 		response.Fail(c, 100001)

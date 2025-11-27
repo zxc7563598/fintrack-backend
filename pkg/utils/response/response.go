@@ -3,7 +3,7 @@ package response
 import (
 	"strconv"
 
-	"github.com/zxc7563598/fintrack-backend/i18n"
+	"github.com/zxc7563598/fintrack-backend/pkg/i18n"
 
 	"github.com/gin-gonic/gin"
 	goi18n "github.com/nicksnyder/go-i18n/v2/i18n"

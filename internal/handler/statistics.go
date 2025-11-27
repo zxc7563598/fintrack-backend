@@ -1,14 +1,14 @@
-package controller
+package handler
 
 import (
 	"log"
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/model"
-	"github.com/zxc7563598/fintrack-backend/utils/helpers"
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/internal/model"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/helpers"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 )
 
 // 获取交易列表请求体

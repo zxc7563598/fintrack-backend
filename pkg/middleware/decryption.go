@@ -18,7 +18,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/zxc7563598/fintrack-backend/utils/response"
+	"github.com/zxc7563598/fintrack-backend/pkg/utils/response"
 
 	"github.com/gin-gonic/gin"
 )
