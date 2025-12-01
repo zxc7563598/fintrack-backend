@@ -7,10 +7,10 @@ import (
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/i18n"
-	"github.com/zxc7563598/fintrack-backend/middleware"
-	"github.com/zxc7563598/fintrack-backend/router"
+	"github.com/zxc7563598/fintrack-backend/internal/router"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/i18n"
+	"github.com/zxc7563598/fintrack-backend/pkg/middleware"
 )
 
 // App 结构体
@@ -35,7 +35,6 @@ func (a *App) OnDomReady(ctx context.Context) {
 	config.SetConfigFS(configFile)
 	config.InitConfig()
 	// 初始化语言
-	i18n.SetI18nFS(i18nFiles)
 	i18n.InitI18n()
 	// 初始化 SQLite
 	config.InitDB()

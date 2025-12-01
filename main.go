@@ -6,10 +6,10 @@ import (
 	"log"
 	"os"
 
-	"github.com/zxc7563598/fintrack-backend/config"
-	"github.com/zxc7563598/fintrack-backend/i18n"
-	"github.com/zxc7563598/fintrack-backend/middleware"
-	"github.com/zxc7563598/fintrack-backend/router"
+	"github.com/zxc7563598/fintrack-backend/internal/router"
+	"github.com/zxc7563598/fintrack-backend/pkg/config"
+	"github.com/zxc7563598/fintrack-backend/pkg/i18n"
+	"github.com/zxc7563598/fintrack-backend/pkg/middleware"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -19,10 +19,7 @@ import (
 //go:embed all:frontend/build
 var assets embed.FS
 
-//go:embed i18n
-var i18nFiles embed.FS
-
-//go:embed config.yaml
+//go:embed configs/config.yaml
 var configFile embed.FS
 
 //go:embed private.pem
@@ -47,7 +44,6 @@ func runServerMode() {
 	config.SetConfigFS(configFile)
 	config.InitConfig()
 	// 初始化语言
-	i18n.SetI18nFS(i18nFiles)
 	i18n.InitI18n()
 	// 初始化 SQLite
 	config.InitDB()
